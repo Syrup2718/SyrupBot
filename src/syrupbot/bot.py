@@ -155,6 +155,8 @@ class SyrupBot(discord.Client):
         )
         self._pipeline = pipeline
         self._policy = channel_policy
+        # 頻道政策要知道每個頻道屬於哪個伺服器,才能分伺服器套用允許清單。
+        self._policy.bind(self._guild_of)
         self._turns = TurnScheduler(turn_window_seconds)
         # 每個伺服器要顯示的暱稱(通常是角色名);None 代表不動暱稱。
         self._nickname = nickname
@@ -278,9 +280,10 @@ class SyrupBot(discord.Client):
         async def allow_channel(
             interaction: discord.Interaction, channel: discord.TextChannel
         ) -> None:
-            self._policy.allow(channel.id)
+            self._policy.allow(channel.guild.id, channel.id)
             await interaction.response.send_message(
-                f"好喔～我可以在 {channel.mention} 互動了 🥰", ephemeral=True
+                f"好喔～我可以在 {channel.mention} 互動了 🥰（只影響這個伺服器）",
+                ephemeral=True,
             )
 
         @group.command(name="remove", description="把指定頻道移出允許清單")
@@ -288,11 +291,11 @@ class SyrupBot(discord.Client):
         async def remove_channel(
             interaction: discord.Interaction, channel: discord.TextChannel
         ) -> None:
-            self._policy.disallow(channel.id)
-            if self._policy.restricted:
+            self._policy.disallow(channel.guild.id, channel.id)
+            if self._policy.restricted(channel.guild.id):
                 text = f"已將 {channel.mention} 移出允許清單。"
             else:
-                text = "目前允許清單是空的，我可以在所有看得到的頻道互動喔。"
+                text = "這個伺服器的允許清單是空的，我可以在這裡所有看得到的頻道互動喔。"
             await interaction.response.send_message(text, ephemeral=True)
 
         @group.command(name="channel", description="讓漿糖只在指定頻道互動")
@@ -300,26 +303,28 @@ class SyrupBot(discord.Client):
         async def set_channel(
             interaction: discord.Interaction, channel: discord.TextChannel
         ) -> None:
-            self._policy.only(channel.id)
+            self._policy.only(channel.guild.id, channel.id)
             await interaction.response.send_message(
-                f"好～我只會在 {channel.mention} 回話和貼表情。", ephemeral=True
+                f"好～在這個伺服器我只會在 {channel.mention} 回話和貼表情。"
+                "其他伺服器不受影響。", ephemeral=True,
             )
 
         @group.command(name="all", description="解除互動的頻道限制")
         async def allow_all_channels(interaction: discord.Interaction) -> None:
-            self._policy.clear()
+            if interaction.guild_id is not None:
+                self._policy.clear(interaction.guild_id)
             await interaction.response.send_message(
-                "好～我在所有看得到的頻道都可以互動了。", ephemeral=True
+                "好～我在這個伺服器所有看得到的頻道都可以互動了。", ephemeral=True
             )
 
         @group.command(name="status", description="查看漿糖目前允許互動的頻道")
         async def channel_status(interaction: discord.Interaction) -> None:
-            ids = self._policy.allowed_ids()
+            ids = self._policy.allowed_ids(interaction.guild_id)
             if not ids:
-                text = "目前所有看得到的頻道都允許互動。"
+                text = "這個伺服器目前所有看得到的頻道都允許互動。"
             else:
                 mentions = "、".join(f"<#{cid}>" for cid in sorted(ids))
-                text = f"目前只會在這些頻道互動：{mentions}"
+                text = f"在這個伺服器只會在這些頻道互動：{mentions}"
             await interaction.response.send_message(text, ephemeral=True)
 
         self.tree.add_command(group)
@@ -507,6 +512,12 @@ class SyrupBot(discord.Client):
         if isinstance(resolved, discord.Message):
             return resolved.author == self.user
         return False
+
+    def _guild_of(self, channel_id: int) -> int | None:
+        """頻道屬於哪個伺服器(私訊或查不到時回傳 None)。"""
+        channel = self.get_channel(channel_id)
+        guild = getattr(channel, "guild", None)
+        return guild.id if guild is not None else None
 
     def _note_latest(self, msg: IncomingMessage) -> None:
         if msg.message_id is not None:

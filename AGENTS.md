@@ -102,7 +102,9 @@ Discord event
   判斷與生成，並受 decision cooldown 限制。
 - Bot 的發言與 reply cooldown 在 Discord 成功送出後更新。部分送出時只記錄已送達的段落。
 - 表情決策與文字回覆決策彼此獨立，因此允許只貼表情、只回話、兩者都做或都不做。
-- 頻道政策是 allowlist：空集合代表所有頻道開放；非空時只有列出的頻道可互動。
+- 頻道政策是**每個伺服器各自一份**的 allowlist：某伺服器清單為空代表該伺服器所有頻道開放；
+  非空時該伺服器只有列出的頻道可互動。一個伺服器的設定不可影響其他伺服器。
+  `ChannelPolicy` 透過 bot 注入的 `guild_of` 查頻道所屬伺服器，本身不碰 Discord。
 - `data/channels.json` 若存在，會覆蓋 `[channels] allowed_ids` 的啟動初始值。不要反轉此優先序。
 - 設定優先序為程序環境變數、`llm.local.env`、`.env`，再來才是 `settings.toml`，最後是程式預設；
   環境變數蓋掉 `settings.toml` 時會在啟動 log 警告。設定檔與角色 TOML 改動需重啟才生效。

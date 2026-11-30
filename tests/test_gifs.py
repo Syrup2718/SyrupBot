@@ -81,7 +81,8 @@ async def test_gif_request_respects_policy_and_sends_without_model(config):
     assert context.messages(1)[-1].content == "[傳了月薪貓・滑手機 GIF]"
     assert picker.for_reply(replace(msg, content="跳舞")) is None
 
-    policy.allow(3)
+    policy.bind({1: 5, 3: 5}.get)  # 頻道 1、3 都在伺服器 5
+    policy.allow(5, 3)
     chat = replace(msg, channel_id=3, content="我真的特別愛你", mentions_bot=False)
     automatic = await pipeline.handle_turn((chat,), 0)
     assert not automatic.replies

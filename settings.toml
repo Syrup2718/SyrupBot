@@ -89,7 +89,8 @@ stash_path = "data/gifs.json"
 
 [channels]
 # 可以互動的頻道 ID 清單；空的＝所有看得到的頻道。例：allowed_ids = [123456789012345678]
-# 這是初始值，管理員用 /set 指令調整後會存到 policy_path 並以那份為準
+# 每個伺服器分開算：只列了 A 伺服器的頻道，就只限制 A，其他伺服器照樣全開。
+# 這是初始值，管理員在某伺服器用 /set 指令調整後，該伺服器以 policy_path 存檔為準
 allowed_ids = []
 policy_path = "data/channels.json"
 
