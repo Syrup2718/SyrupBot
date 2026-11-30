@@ -31,7 +31,7 @@ turn_window_seconds = 0.8
 # 給模型看的近期訊息數
 max_context_messages = 20
 # 回覆生成溫度，越高越口語、越多變化
-temperature = 1.1
+temperature = 0.8
 
 [lull]
 # 大家聊一陣子後安靜太久，給她一次主動開口機會的機率；0＝關閉
