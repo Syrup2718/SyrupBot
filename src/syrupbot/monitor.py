@@ -17,6 +17,7 @@ BOT_IGNORED = "bot_ignored"  # 別的 bot 發言,但沒記進上下文
 DECISION = "decision"  # 回覆判斷結果
 REPLY = "reply"  # 實際送出的回覆
 LULL = "lull"  # 冷場接話
+GIF_STEAL = "gif_steal"  # 偷了一張別人的 GIF
 
 
 @dataclass(frozen=True)

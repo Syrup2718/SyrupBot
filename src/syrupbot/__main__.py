@@ -11,6 +11,7 @@ from .config import Config
 from .dashboard import Dashboard
 from .context import ConversationStore
 from .decision import DecisionEngine
+from .gif_stash import GifStash
 from .gifs import GifPicker
 from .local_model import local_model
 from .llm import LLMClient
@@ -40,7 +41,12 @@ def main() -> None:
     )
     decision = DecisionEngine(config, persona, llm, context, policy=policy)
     reaction = ReactionEngine(config, persona, policy=policy)
-    gifs = GifPicker(config, persona)
+    stash = (
+        GifStash(Path(config.gif_stash_path), max_items=config.gif_steal_max)
+        if config.gif_steal
+        else None
+    )
+    gifs = GifPicker(config, persona, stash=stash)
     pipeline = ChatPipeline(
         persona, context, decision, llm, reaction, gifs, lull=LullWatcher(config),
         tag_members=config.tag_members,

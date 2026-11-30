@@ -113,6 +113,10 @@ discord 事件
   `/`(`dashboard.html`)與 `/api/state`,狀態來自 `ChatPipeline.snapshot()`。
   頻道 ID 一律用字串傳給前端(超過 JS 整數精度)。
 
+- **`gifs.py` / `gif_stash.py`** — 發 GIF。`GifPicker` 從角色卡 `[gifs]` 與「偷來的收藏」
+  挑圖;`GifStash` 收下別人貼的 Tenor/Giphy 連結(附當時語境,存 `data/gifs.json`),
+  用字元雙字組重疊挑跟話題相關的。進上下文的 GIF 連結會換成「[GIF:描述]」。
+
 - **`context.py`** — 每頻道近期上下文(`ConversationStore`),記憶體、重啟即清空,
   含發話者名;`transcript()` 組成給 LLM 的逐字稿。這是**短期上下文**,不是長期記憶。
 

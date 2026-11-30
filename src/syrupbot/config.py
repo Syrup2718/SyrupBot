@@ -101,6 +101,9 @@ _ITEMS: tuple[_Item, ...] = (
           "prob", 0.12),
     _Item("gif_cooldown_seconds", "GIF_COOLDOWN_SECONDS", "gifs", "cooldown_seconds",
           "seconds", 90.0),
+    _Item("gif_steal", "GIF_STEAL", "gifs", "steal", "bool", True),
+    _Item("gif_steal_max", "GIF_STEAL_MAX", "gifs", "steal_max", "int", 200),
+    _Item("gif_stash_path", "GIF_STASH_PATH", "gifs", "stash_path", "str", "data/gifs.json"),
     _Item("allowed_channel_ids", "ALLOWED_CHANNEL_IDS", "channels", "allowed_ids",
           "channels", frozenset()),
     _Item("channel_policy_path", "CHANNEL_POLICY_PATH", "channels", "policy_path", "str",
@@ -232,6 +235,10 @@ class Config:
     gifs_enabled: bool = True
     gif_reply_probability: float = 0.12
     gif_cooldown_seconds: float = 90.0
+    # 偷別人貼的 GIF:收進收藏(上限 gif_steal_max 張,存在 gif_stash_path),之後拿來用。
+    gif_steal: bool = True
+    gif_steal_max: int = 200
+    gif_stash_path: str = "data/gifs.json"
     # hybrid 策略:先用 heuristic 分數決定「要不要看」,過了才讓 LLM 判斷。
     look_probability: float = 0.3
     # 話量疲勞的半衰期(秒):講越多越安靜,隨時間恢復;0 代表關閉。

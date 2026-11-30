@@ -128,6 +128,7 @@
   .k-decision-yes { color: var(--ok); background: var(--ok-soft); }
   .k-decision-no { color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); }
   .k-reply, .k-lull { color: var(--accent); background: var(--accent-soft); }
+  .k-gif_steal { color: var(--info); background: var(--info-soft); }
   .ev .author { font-weight: 600; }
   .ev .where { color: var(--faint); font-size: 12px; }
   .ev .text { grid-column: 2; white-space: pre-wrap; word-break: break-word; display: -webkit-box;
@@ -214,13 +215,14 @@
 <script>
 const KIND = {
   human: "成員", bot_seen: "bot 已記", bot_ignored: "bot 略過",
-  decision: "判斷", reply: "回覆", lull: "冷場接話",
+  decision: "判斷", reply: "回覆", lull: "冷場接話", gif_steal: "偷 GIF",
 };
 const FILTERS = [
   ["all", "全部", null],
   ["bots", "別的 bot", ["bot_seen", "bot_ignored"]],
   ["decide", "判斷", ["decision"]],
   ["replies", "她的回覆", ["reply", "lull"]],
+  ["gifs", "偷 GIF", ["gif_steal"]],
 ];
 const STRATEGY = { heuristic: "機率規則", llm: "LLM 判斷", hybrid: "混合" };
 const BOT_MODE = { off: "只看不回", mention: "被 @ 才回", all: "跟成員一樣" };
@@ -282,6 +284,7 @@ function renderStats() {
     ["回覆率", total ? pct(d.reply / total) : "—", `判斷 ${total} 次,要回 ${d.reply} 次`],
     ["她說了", (c.reply || 0).toLocaleString(), `冷場接話 ${c.lull || 0} 次`],
     ["別的 bot", `${c.bot_seen || 0} / ${c.bot_ignored || 0}`, "已記 / 略過"],
+    ["偷來的 GIF", (c.gif_steal || 0).toLocaleString(), "啟動以來新收的"],
   ];
   $("stats").innerHTML = cards.map(([k, v, s]) =>
     `<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join("");

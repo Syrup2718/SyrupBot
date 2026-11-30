@@ -12,6 +12,7 @@ from random import Random
 
 from .context import ConversationStore
 from .decision import DecisionEngine, IncomingMessage
+from .gif_stash import strip_gif_urls
 from .gifs import GifPicker, GifSelection
 from .llm import CompletionStats, LLMClient
 from . import monitor as events
@@ -136,14 +137,16 @@ class ChatPipeline:
             return reason
         if msg.author_is_bot and msg.author_id is not None:
             self._bot_ids.add(msg.author_id)
+        self._steal_gifs(msg)
+        content = strip_gif_urls(msg.content)
         if msg.message_id is not None:
             updated = self._context.upsert(
-                msg.channel_id, msg.message_id, msg.author, msg.content, msg.author_id
+                msg.channel_id, msg.message_id, msg.author, content, msg.author_id
             )
         else:
             updated = False
             self._context.add(
-                msg.channel_id, msg.author, msg.content, is_self=False,
+                msg.channel_id, msg.author, content, is_self=False,
                 author_id=msg.author_id,
             )
         detail = "編輯後更新上下文" if updated else (
@@ -203,8 +206,9 @@ class ChatPipeline:
         for item in messages:
             if item.author_is_bot and item.author_id is not None:
                 self._bot_ids.add(item.author_id)
+            self._steal_gifs(item)
             self._context.add(
-                channel_id, item.author, item.content, is_self=False,
+                channel_id, item.author, strip_gif_urls(item.content), is_self=False,
                 message_id=item.message_id, author_id=item.author_id,
             )
             self.monitor.record(
@@ -268,6 +272,18 @@ class ChatPipeline:
             gif_only, replies=split_chat_reply(self._link(channel_id, reply))
         )
 
+    def _steal_gifs(self, msg: IncomingMessage) -> None:
+        """別人貼的動圖收進收藏;前一則訊息當作這張 GIF 的語境。"""
+        if self._gifs is None or not self._decision.channel_allowed(msg.channel_id):
+            return
+        history = self._context.messages(msg.channel_id)
+        previous = history[-1].content if history else ""
+        for item in self._gifs.steal(msg, previous):
+            self.monitor.record(
+                events.GIF_STEAL, msg.channel_id, author=msg.author,
+                text=item.label or "(沒有描述)", detail=f"從 {msg.author} 那裡偷來的",
+            )
+
     def _link(self, channel_id: int, reply: str) -> str:
         """把回覆裡的「@名字」換成真的 tag(只限最近講過話的人)。"""
         if not self._tag_members:
@@ -300,7 +316,7 @@ class ChatPipeline:
         parts = sent
         if gif_sent and result.gif is not None:
             if self._gifs is not None:
-                self._gifs.record_sent(msg.channel_id)
+                self._gifs.record_sent(msg.channel_id, result.gif.url)
             parts = [*sent, f"[傳了{result.gif.label} GIF]"]
         if not parts:
             return

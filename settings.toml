@@ -76,6 +76,13 @@ enabled = true
 reply_probability = 0.12
 # 同一頻道兩次自動發動圖的最短間隔
 cooldown_seconds = 30
+# 偷別人貼的 GIF（Tenor / Giphy 連結）收進自己的收藏，之後聊到相關話題、有人要 GIF、
+# 或有人丟 GIF 過來時拿來用。Discord 上傳的附件會過期，所以不偷。
+steal = true
+# 收藏上限，超過時丟掉最少用、最舊的
+steal_max = 200
+# 收藏存放位置（data/ 不會進 git）
+stash_path = "data/gifs.json"
 
 [channels]
 # 可以互動的頻道 ID 清單；空的＝所有看得到的頻道。例：allowed_ids = [123456789012345678]

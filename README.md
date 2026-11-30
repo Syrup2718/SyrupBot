@@ -117,6 +117,11 @@ Discord 要在頻道內直接預覽動圖，需要 `Embed Links` 權限。
 `label`、`keywords` 和公開 HTTPS `.gif` 直連 `url`。命中多張時優先使用較長的關鍵字。
 在 `settings.toml` 的 `[gifs]` 可關閉功能，或調整自動發圖機率與同一頻道的最短間隔。
 
+**她也會偷 GIF**：成員或其他 bot 貼的 Tenor／Giphy 動圖，她會連同當時在聊什麼一起收進收藏
+（`data/gifs.json`，重啟不會忘）。之後聊到相關話題、有人跟她要 GIF、或有人丟 GIF 過來時，
+就會從收藏挑一張用，所以角色卡沒有 `[gifs]` 的角色也能發 GIF。Discord 上傳的附件連結約一天就會
+失效，所以不偷。`[gifs] steal = false` 可關閉。後台「偷 GIF」分類可以看到她偷了哪些。
+
 ## 查看模型狀態
 
 伺服器成員可輸入 `/llmstatus`，查看模型名稱、本頻道保留的上下文訊息數、bot 進行中的
