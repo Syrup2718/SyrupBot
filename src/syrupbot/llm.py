@@ -96,6 +96,8 @@ class LLMClient:
         self.in_flight = 0
         self._last_stats: dict[int, CompletionStats] = {}
         self._temperature = config.temperature
+        # 含思考在內的生成上限;模型停不下來時至少會在這裡結束,不會卡住後面的回覆。
+        self._max_tokens = config.max_tokens or omit
         self._guidance = _CHAT_GUIDANCE + (_TAG_GUIDANCE if config.tag_members else "")
         self._extra_body = (
             {"chat_template_kwargs": {"enable_thinking": False}}
@@ -137,6 +139,7 @@ class LLMClient:
             response = await self._client.chat.completions.create(
                 model=model,
                 temperature=0.6 if judge else self._temperature,
+                max_tokens=self._max_tokens,
                 response_format={"type": "json_object"} if judge else omit,
                 extra_body=self._extra_body,
                 messages=[

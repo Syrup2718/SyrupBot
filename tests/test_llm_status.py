@@ -24,7 +24,7 @@ def setup_status(monkeypatch):
     )
     config = SimpleNamespace(
         model="qwen-chat", decision_model="judge-model", temperature=1.1,
-        disable_thinking=False, tag_members=True, deepseek_api_key="fake-key",
+        disable_thinking=False, tag_members=True, max_tokens=800, deepseek_api_key="fake-key",
         deepseek_base_url="http://127.0.0.1:9932/v1",
     )
     client = llm.LLMClient(config)
@@ -57,6 +57,7 @@ async def test_reply_and_judge_share_chat_guidance(setup_status):
     )
 
     for call in create.await_args_list:
+        assert call.kwargs["max_tokens"] == 800  # 兩條路徑都有生成上限
         system, user = call.kwargs["messages"]
         assert system["role"] == "system"
         assert "先回應最後一則成員訊息" in system["content"]

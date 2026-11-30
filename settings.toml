@@ -32,6 +32,9 @@ turn_window_seconds = 0.8
 max_context_messages = 20
 # 回覆生成溫度，越高越口語、越多變化
 temperature = 0.8
+# 每次請求最多生成幾個 token，思考的部分也算在內；模型停不下來時會在這裡結束，
+# 不會卡住後面的回覆。用本機模型開思考時，要比 llama.cpp 的 --reasoning-budget 大不少。0＝不限制
+max_tokens = 800
 
 [lull]
 # 大家聊一陣子後安靜太久，給她一次主動開口機會的機率；0＝關閉

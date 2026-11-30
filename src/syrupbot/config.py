@@ -75,6 +75,7 @@ _ITEMS: tuple[_Item, ...] = (
     _Item("max_context_messages", "MAX_CONTEXT_MESSAGES", "reply", "max_context_messages",
           "int", 20),
     _Item("temperature", "LLM_TEMPERATURE", "reply", "temperature", "float", 1.1),
+    _Item("max_tokens", "LLM_MAX_TOKENS", "reply", "max_tokens", "int", 800),
     _Item("lull_probability", "LULL_PROBABILITY", "lull", "probability", "prob", 0.1),
     _Item("lull_min_seconds", "LULL_MIN_SECONDS", "lull", "min_seconds", "seconds", 120.0),
     _Item("lull_max_seconds", "LULL_MAX_SECONDS", "lull", "max_seconds", "seconds", 1800.0),
@@ -237,6 +238,8 @@ class Config:
     gif_cooldown_seconds: float = 90.0
     # 偷別人貼的 GIF:收進收藏(上限 gif_steal_max 張,存在 gif_stash_path),之後拿來用。
     gif_steal: bool = True
+    # 每次請求最多生成幾個 token(含思考);防止模型停不下來卡住整個 bot。0＝不限制。
+    max_tokens: int = 800
     gif_steal_max: int = 200
     gif_stash_path: str = "data/gifs.json"
     # hybrid 策略:先用 heuristic 分數決定「要不要看」,過了才讓 LLM 判斷。
